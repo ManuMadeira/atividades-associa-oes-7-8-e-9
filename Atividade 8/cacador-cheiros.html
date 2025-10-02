@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MVP 8 - Caçador de Cheiros de Associação</title>
+    <link rel="stylesheet" href="style-cheiros.css">
+</head>
+<body>
+    <header>
+        <h1>🔍 Caçador de Cheiros de Associação</h1>
+        <p>Identifique e corrija padrões problemáticos em seus modelos de classes</p>
+    </header>
+
+    <main>
+        <!-- Controles Principais -->
+        <section class="controls-section">
+            <div class="controls-grid">
+                <div class="control-group">
+                    <h3>📁 Importar Modelo</h3>
+                    <div class="import-options">
+                        <button id="importJsonBtn" class="btn-primary">Importar JSON</button>
+                        <button id="createExampleBtn" class="btn-secondary">Criar Exemplo</button>
+                        <input type="file" id="jsonFile" accept=".json" style="display: none;">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>🎯 Ações</h3>
+                    <div class="action-buttons">
+                        <button id="analisarBtn" class="btn-primary" disabled>Analisar Cheiros</button>
+                        <button id="refatorarBtn" class="btn-secondary" disabled>Aplicar Refatorações</button>
+                        <button id="resetBtn" class="btn-outline">Reiniciar</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>📊 Estatísticas</h3>
+                    <div class="stats-mini">
+                        <div class="stat-mini">
+                            <span class="stat-value" id="statClasses">0</span>
+                            <span class="stat-label">Classes</span>
+                        </div>
+                        <div class="stat-mini">
+                            <span class="stat-value" id="statAssociacoes">0</span>
+                            <span class="stat-label">Associações</span>
+                        </div>
+                        <div class="stat-mini">
+                            <span class="stat-value" id="statCheiros">0</span>
+                            <span class="stat-label">Cheiros</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visualização Comparativa -->
+        <section class="comparison-section">
+            <div class="comparison-header">
+                <h2>🔍 Análise de Cheiros</h2>
+                <div class="view-controls">
+                    <button id="toggleViewBtn" class="btn-outline">Alternar para Vista Única</button>
+                </div>
+            </div>
+
+            <div class="comparison-container" id="comparisonContainer">
+                <!-- Vista ANTES -->
+                <div class="view-panel">
+                    <div class="panel-header">
+                        <h3>📋 Modelo Original</h3>
+                        <span class="badge" id="badgeAntes">0 cheiros</span>
+                    </div>
+                    <div class="diagram-container">
+                        <svg id="diagramAntes" width="100%" height="400"></svg>
+                    </div>
+                    <div class="cheiros-list">
+                        <h4>👃 Cheiros Detectados</h4>
+                        <div id="cheirosAntes" class="cheiros-container"></div>
+                    </div>
+                </div>
+
+                <!-- Vista DEPOIS -->
+                <div class="view-panel">
+                    <div class="panel-header">
+                        <h3>✨ Modelo Refatorado</h3>
+                        <span class="badge success" id="badgeDepois">0 cheiros</span>
+                    </div>
+                    <div class="diagram-container">
+                        <svg id="diagramDepois" width="100%" height="400"></svg>
+                    </div>
+                    <div class="cheiros-list">
+                        <h4>✅ Problemas Corrigidos</h4>
+                        <div id="cheirosDepois" class="cheiros-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista Única (alternativa) -->
+            <div class="single-view" id="singleView" style="display: none;">
+                <div class="view-panel single">
+                    <div class="panel-header">
+                        <h3 id="singleViewTitle">Modelo Atual</h3>
+                        <div class="view-toggle">
+                            <button class="view-btn active" data-view="antes">Antes</button>
+                            <button class="view-btn" data-view="depois">Depois</button>
+                        </div>
+                    </div>
+                    <div class="diagram-container">
+                        <svg id="diagramSingle" width="100%" height="500"></svg>
+                    </div>
+                    <div class="cheiros-list">
+                        <h4 id="singleCheirosTitle">Cheiros Detectados</h4>
+                        <div id="cheirosSingle" class="cheiros-container"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lista de Cheiros Detectados -->
+        <section class="cheiros-section" id="cheirosSection" style="display: none;">
+            <h2>📋 Cheiros Detectados</h2>
+            <div class="cheiros-grid" id="cheirosGrid"></div>
+        </section>
+
+        <!-- Refatorações Aplicadas -->
+        <section class="refactorings-section" id="refactoringsSection" style="display: none;">
+            <h2>🛠 Refatorações Aplicadas</h2>
+            <div class="refactorings-list" id="refactoringsList"></div>
+        </section>
+
+        <!-- Catálogo de Cheiros -->
+        <section class="catalog-section">
+            <h2>📚 Catálogo de Cheiros</h2>
+            <div class="catalog-grid">
+                <div class="cheiro-card" data-cheiro="bidirecionalidade">
+                    <div class="cheiro-header">
+                        <span class="cheiro-icon">🔄</span>
+                        <h4>Bidirecionalidade Desnecessária</h4>
+                    </div>
+                    <p>Associações bidirecionais sem justificativa clara de navegação em ambos os sentidos.</p>
+                    <div class="cheiro-example">
+                        <strong>Exemplo:</strong> Classe A ↔ Classe B sem necessidade real
+                    </div>
+                </div>
+
+                <div class="cheiro-card" data-cheiro="ids-espalhados">
+                    <div class="cheiro-header">
+                        <span class="cheiro-icon">🔗</span>
+                        <h4>IDs de Referência Espalhados</h4>
+                    </div>
+                    <p>Identificadores de outras entidades tratados como atributos simples.</p>
+                    <div class="cheiro-example">
+                        <strong>Exemplo:</strong> <code>clienteId</code> em vez de navegação para Cliente
+                    </div>
+                </div>
+
+                <div class="cheiro-card" data-cheiro="dados-ocultos">
+                    <div class="cheiro-header">
+                        <span class="cheiro-icon">📦</span>
+                        <h4>Vínculo com Dados Ocultos</h4>
+                    </div>
+                    <p>Associações com múltiplos atributos escondidos nas classes.</p>
+                    <div class="cheiro-example">
+                        <strong>Exemplo:</strong> 7+ atributos no vínculo indicando classe de associação ausente
+                    </div>
+                </div>
+
+                <div class="cheiro-card" data-cheiro="colecoes-duplicadas">
+                    <div class="cheiro-header">
+                        <span class="cheiro-icon">📚</span>
+                        <h4>Coleções Duplicadas</h4>
+                    </div>
+                    <p>Duas coleções apontando para o mesmo alvo sem distinção clara.</p>
+                    <div class="cheiro-example">
+                        <strong>Exemplo:</strong> <code>produtos</code> e <code>itens</code> apontando para mesma classe
+                    </div>
+                </div>
+
+                <div class="cheiro-card" data-cheiro="opcional-obrigatorio">
+                    <div class="cheiro-header">
+                        <span class="cheiro-icon">❓</span>
+                        <h4>Associação Opcional que Deveria ser Obrigatória</h4>
+                    </div>
+                    <p>Multiplicidade 0..* onde o negócio exige 1..*.</p>
+                    <div class="cheiro-example">
+                        <strong>Exemplo:</strong> Pedido com 0..* Itens (deveria ser 1..*)
+                    </div>
+                </div>
+
+                <div class="cheiro-card" data-cheiro="classe-deus">
+                    <div class="cheiro-header">
+                        <span class="cheiro-icon">👑</span>
+                        <h4>Classe "Deus"</h4>
+                    </div>
+                    <p>Uma classe concentra excessivas responsabilidades.</p>
+                    <div class="cheiro-example">
+                        <strong>Exemplo:</strong> Classe com 10+ associações e 20+ atributos
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Exemplos Práticos -->
+        <section class="examples-section">
+            <h2>💡 Exemplos Práticos</h2>
+            <div class="examples-tabs">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-example="ecommerce">🛒 E-commerce</button>
+                    <button class="tab-btn" data-example="sistema-escolar">🎓 Sistema Escolar</button>
+                    <button class="tab-btn" data-example="rede-social">👥 Rede Social</button>
+                </div>
+                
+                <div class="tab-content">
+                    <div class="tab-pane active" id="ecommerce">
+                        <div class="example-description">
+                            <h4>Sistema de E-commerce com Problemas Comuns</h4>
+                            <p>Modelo contendo bidirecionalidade desnecessária, IDs espalhados e vínculos com dados ocultos.</p>
+                            <button class="btn-example" data-example="ecommerce">Carregar Este Exemplo</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane" id="sistema-escolar">
+                        <div class="example-description">
+                            <h4>Sistema Escolar com Classe "Deus"</h4>
+                            <p>Modelo onde a classe "Escola" concentra todas as responsabilidades do sistema.</p>
+                            <button class="btn-example" data-example="sistema-escolar">Carregar Este Exemplo</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane" id="rede-social">
+                        <div class="example-description">
+                            <h4>Rede Social com Ciclos de Dependência</h4>
+                            <p>Modelo complexo com múltiplos ciclos de dependência entre classes.</p>
+                            <button class="btn-example" data-example="rede-social">Carregar Este Exemplo</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>MVP 8 - Caçador de Cheiros de Associação | Atividade 8 - POO UTFPR</p>
+            <button class="btn-secondary" onclick="window.location.href='hub-mvp-poo.html'">← Voltar ao Hub</button>
+        </div>
+    </footer>
+
+    <!-- Modal para Importação JSON -->
+    <div id="jsonModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Importar Modelo JSON</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="jsonInput" placeholder="Cole seu JSON aqui..."></textarea>
+                <div class="modal-actions">
+                    <button id="confirmJsonBtn" class="btn-primary">Importar</button>
+                    <button id="cancelJsonBtn" class="btn-outline">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script-cheiros.js"></script>
+</body>
+</html>

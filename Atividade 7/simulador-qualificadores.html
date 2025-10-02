@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MVP 7 - Simulador de Qualificadores</title>
+    <link rel="stylesheet" href="style-qualificadores.css">
+</head>
+<body>
+    <header>
+        <h1>🎯 Simulador de Qualificadores e Colisões</h1>
+        <p>Defina chaves lógicas e detecte colisões para garantir unicidade nos identificadores</p>
+    </header>
+
+    <main>
+        <!-- Configuração do Qualificador -->
+        <section class="config-section">
+            <h2>⚙ Configurar Qualificador</h2>
+            
+            <div class="config-form">
+                <div class="form-group">
+                    <label for="contexto">Contexto (Escopo):</label>
+                    <input type="text" id="contexto" placeholder="ex: Hospital, Teatro, Supermercado">
+                </div>
+                
+                <div class="form-group">
+                    <label for="entidade">Entidade:</label>
+                    <input type="text" id="entidade" placeholder="ex: Leito, Assento, Prateleira">
+                </div>
+                
+                <div class="form-group">
+                    <label>Atributos Qualificadores:</label>
+                    <div class="attributes-container">
+                        <div class="attribute-input">
+                            <input type="text" class="attr-name" placeholder="Nome (ex: Ala)">
+                            <input type="text" class="attr-type" placeholder="Tipo (ex: string)">
+                            <button type="button" class="remove-attr">×</button>
+                        </div>
+                    </div>
+                    <button type="button" id="addAttributeBtn" class="btn-secondary">+ Adicionar Atributo</button>
+                </div>
+                
+                <button id="definirQualificadorBtn" class="btn-primary">Definir Qualificador</button>
+            </div>
+        </section>
+
+        <!-- Área de Importação e Análise -->
+        <section class="analysis-section" style="display: none;" id="analysisSection">
+            <h2>📊 Análise de Colisões</h2>
+            
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-content">
+                    <span class="upload-icon">📁</span>
+                    <h3>Arraste um arquivo CSV aqui</h3>
+                    <p>ou clique para selecionar</p>
+                    <input type="file" id="csvFile" accept=".csv" style="display: none;">
+                    <button class="btn-secondary" onclick="document.getElementById('csvFile').click()">Selecionar Arquivo</button>
+                </div>
+            </div>
+
+            <!-- Resultados da Análise -->
+            <div class="results-container" style="display: none;" id="resultsContainer">
+                <div class="stats-panel">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalRows">0</div>
+                        <div class="stat-label">Total de Linhas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="collisionCount">0</div>
+                        <div class="stat-label">Colisões Encontradas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="collisionPercent">0%</div>
+                        <div class="stat-label">Taxa de Colisão</div>
+                    </div>
+                </div>
+
+                <div class="data-table-container">
+                    <h4>Dados Analisados</h4>
+                    <div class="table-scroll">
+                        <table id="dataTable">
+                            <thead>
+                                <tr id="tableHeader"></tr>
+                            </thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="collisions-panel">
+                    <h4>🔍 Colisões Detectadas</h4>
+                    <div id="collisionsList" class="collisions-list"></div>
+                </div>
+
+                <div class="recommendations-panel">
+                    <h4>💡 Recomendações</h4>
+                    <div id="recommendationsList" class="recommendations-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Exemplos Práticos -->
+        <section class="examples-section">
+            <h2>💡 Exemplos Práticos</h2>
+            <div class="examples-grid">
+                <div class="example-card" data-contexto="Hospital" data-entidade="Leito" data-atributos='[{"nome":"Ala","tipo":"string"},{"nome":"Número","tipo":"int"}]'>
+                    <h4>🏥 Hospital - Leito</h4>
+                    <p><strong>Qualificador:</strong> Ala + Número</p>
+                    <p><strong>Garante unicidade:</strong> Dentro do mesmo hospital</p>
+                    <button class="btn-example">Usar Este Exemplo</button>
+                </div>
+                
+                <div class="example-card" data-contexto="Teatro" data-entidade="Assento" data-atributos='[{"nome":"Fileira","tipo":"string"},{"nome":"Poltrona","tipo":"int"}]'>
+                    <h4>🎭 Teatro - Assento</h4>
+                    <p><strong>Qualificador:</strong> Fileira + Poltrona</p>
+                    <p><strong>Garante unicidade:</strong> Dentro da mesma sala</p>
+                    <button class="btn-example">Usar Este Exemplo</button>
+                </div>
+                
+                <div class="example-card" data-contexto="Supermercado" data-entidade="Prateleira" data-atributos='[{"nome":"Corredor","tipo":"int"},{"nome":"Baia","tipo":"string"}]'>
+                    <h4>🛒 Supermercado - Prateleira</h4>
+                    <p><strong>Qualificador:</strong> Corredor + Baia</p>
+                    <p><strong>Garante unicidade:</strong> Dentro da mesma loja</p>
+                    <button class="btn-example">Usar Este Exemplo</button>
+                </div>
+
+                <div class="example-card" data-contexto="Conferência" data-entidade="Sessão" data-atributos='[{"nome":"Trilha","tipo":"string"},{"nome":"Horário","tipo":"time"}]'>
+                    <h4>📅 Conferência - Sessão</h4>
+                    <p><strong>Qualificador:</strong> Trilha + Horário</p>
+                    <p><strong>Garante unicidade:</strong> Durante o mesmo evento</p>
+                    <button class="btn-example">Usar Este Exemplo</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>MVP 7 - Simulador de Qualificadores | Atividade 7 - POO UTFPR</p>
+            <button class="btn-secondary" onclick="window.location.href='hub-mvp-poo.html'">← Voltar ao Hub</button>
+        </div>
+    </footer>
+
+    <script src="script-qualificadores.js"></script>
+</body>
+</html>
